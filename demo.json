@@ -1,0 +1,26 @@
+{
+  "summary": "loads data from BigQuery; preprocesses DataFrame; defines functions: get_data",
+  "outline": [
+    "Imports and environment setup",
+    "BigQuery data extraction",
+    "Preprocessing functions",
+    "Final analysis"
+  ],
+  "cells": [
+    {
+      "index": 1,
+      "type": "code",
+      "content": "import pandas as pd\nfrom google.cloud import bigquery"
+    },
+    {
+      "index": 2,
+      "type": "code",
+      "content": "def get_data():\n    client = bigquery.Client()\n    query = \"SELECT * FROM [REDACTED]\"\n    client_id = \"12345\"\n    return client.query(query).to_dataframe()"
+    },
+    {
+      "index": 3,
+      "type": "code",
+      "content": "df = get_data()\ndf = df.rename(columns={\"old\": \"new\"})"
+    }
+  ]
+}
