@@ -4,25 +4,35 @@ build-backend = "hatchling.build"
 
 [project]
 name = "neurobyte"
-version = "0.1.1"
+version = "0.2.0"
 description = "Export Jupyter notebooks into narrated, cell-labeled text."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "Pedro Paris" }]
 dependencies = [
   "nbformat>=5.10.4",
   "typing-extensions>=4.10.0",
+  "typer==0.9.0",
+  "rich>=10.0.0",  # Typer works great with Rich
 ]
 
 [project.optional-dependencies]
 ipython = ["ipython>=8.20.0"]
 dev = [
   "pytest>=8.0.0",
+  "pytest-cov>=4.1.0",
   "ruff>=0.6.0",
   "black>=24.0.0",
   "mypy>=1.8.0",
   "types-setuptools",
+]
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q"
+testpaths = [
+    "tests",
 ]
 
 [project.scripts]
@@ -30,20 +40,32 @@ neurobyte = "neurobyte.cli:main"
 
 [tool.black]
 line-length = 88
-target-version = ["py311"]
+target-version = ["py39"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py311"
+target-version = "py39"
+extend-exclude = ["*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.9"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = ["pytest", "_pytest"]
+follow_imports = "skip"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+check_untyped_defs = true
 
 [[tool.mypy.overrides]]
 module = ["neurobyte.io.ipython_reader", "neurobyte.io.nb_reader"]

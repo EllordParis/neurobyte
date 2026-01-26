@@ -68,3 +68,19 @@ nb.export_notebook("notebook.ipynb", "export.json", options=opts)
 # Export from live session (requires IPython)
 nb.export_here("session.txt")
 ```
+
+## Development
+
+This project uses `make` for common development tasks.
+
+```bash
+# Install dependencies
+make install
+
+# Run tests (Pytest)
+make test
+
+# Linting & Formatting (Ruff, Black, Mypy)
+make lint
+make format
+```

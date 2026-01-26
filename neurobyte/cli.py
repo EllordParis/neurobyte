@@ -1,8 +1,27 @@
-from __future__ import annotations
+import logging
+from pathlib import Path
+from typing import Optional
 
-import argparse
+import typer
+from rich.logging import RichHandler
 
 from neurobyte.export import ExportOptions, export_notebook
+
+# Configure logging (will be updated in main)
+logging.basicConfig(
+    level=logging.INFO, format="%(message)s", datefmt="[%X]", handlers=[RichHandler()]
+)
+logger = logging.getLogger("neurobyte")
+
+app = typer.Typer(help="Neurobyte: Export Jupyter notebooks to readable text/JSON.")
+
+
+@app.callback()
+def callback() -> None:
+    """
+    Neurobyte CLI.
+    """
+    pass
 
 
 def _parse_cell_range(value: str) -> list[int]:
@@ -18,57 +37,57 @@ def _parse_cell_range(value: str) -> list[int]:
     return sorted(set(indices))
 
 
+@app.command()
+def export(
+    notebook: str = typer.Argument(..., help="Path to .ipynb file"),
+    out: Optional[Path] = typer.Option(None, "--out", "-o", help="Output file path"),
+    no_redact: bool = typer.Option(
+        False, "--no-redact", help="Disable automatic redaction of secrets"
+    ),
+    redact_patterns: Optional[list[str]] = typer.Option(
+        None, "--redact-pattern", help="Additional regex patterns to redact"
+    ),
+    cells: Optional[str] = typer.Option(
+        None, "--cells", help="Cell range to export, e.g., '1-5' or '1,3,5'"
+    ),
+    include_markdown: bool = typer.Option(
+        False, "--include-markdown", help="Include markdown cells in output"
+    ),
+    json_output: bool = typer.Option(
+        False, "--json", help="Output in JSON format instead of text"
+    ),
+    verbose: bool = typer.Option(
+        False, "--verbose", "-v", help="Enable verbose logging"
+    ),
+) -> None:
+    """
+    Export a notebook to neurobyte format.
+    """
+    if verbose:
+        logger.setLevel(logging.DEBUG)
+        logger.debug("Verbose mode enabled")
+
+    # Parse cell indices
+    cell_indices = None
+    if cells:
+        cell_indices = _parse_cell_range(cells)
+
+    opts = ExportOptions(
+        redact_secrets=not no_redact,
+        extra_redact_patterns=redact_patterns or [],
+        cell_indices=cell_indices,
+        include_markdown=include_markdown,
+        output_format="json" if json_output else "txt",
+    )
+
+    logger.info(f"Exporting {notebook}...")
+    try:
+        out_path = export_notebook(notebook, out, options=opts)
+        logger.info(f"Success! Output written to: {out_path}")
+    except Exception as e:
+        logger.error(f"Export failed: {e}")
+        raise typer.Exit(code=1) from e
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="neurobyte")
-    sub = parser.add_subparsers(dest="cmd", required=True)
-
-    exp = sub.add_parser("export", help="Export a notebook to neurobyte format.")
-    exp.add_argument("notebook", type=str, help="Path to .ipynb")
-    exp.add_argument("-o", "--out", type=str, default=None, help="Output file path")
-    exp.add_argument(
-        "--no-redact",
-        action="store_true",
-        help="Disable automatic redaction of secrets",
-    )
-    exp.add_argument(
-        "--redact-pattern",
-        action="append",
-        dest="redact_patterns",
-        metavar="REGEX",
-        help="Additional regex pattern to redact (can be repeated)",
-    )
-    exp.add_argument(
-        "--cells",
-        type=str,
-        default=None,
-        metavar="RANGE",
-        help="Cell range to export, e.g., '1-5' or '1,3,5'",
-    )
-    exp.add_argument(
-        "--include-markdown",
-        action="store_true",
-        help="Include markdown cells in output",
-    )
-    exp.add_argument(
-        "--json",
-        action="store_true",
-        help="Output in JSON format instead of text",
-    )
-
-    args = parser.parse_args()
-
-    if args.cmd == "export":
-        # Parse cell indices
-        cell_indices = None
-        if args.cells:
-            cell_indices = _parse_cell_range(args.cells)
-
-        opts = ExportOptions(
-            redact_secrets=not args.no_redact,
-            extra_redact_patterns=args.redact_patterns or [],
-            cell_indices=cell_indices,
-            include_markdown=args.include_markdown,
-            output_format="json" if args.json else "txt",
-        )
-        out = export_notebook(args.notebook, args.out, options=opts)
-        print(str(out))
+    app()
