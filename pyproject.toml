@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "neurobyte"
-version = "0.2.0"
+version = "0.3.0"
 description = "Export Jupyter notebooks into narrated, cell-labeled text."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -13,8 +13,9 @@ authors = [{ name = "Pedro Paris" }]
 dependencies = [
   "nbformat>=5.10.4",
   "typing-extensions>=4.10.0",
-  "typer==0.9.0",
-  "rich>=10.0.0",  # Typer works great with Rich
+  "typer==0.12.3",
+  "rich>=10.0.0",
+  "tiktoken>=0.5.0",
 ]
 
 [project.optional-dependencies]
@@ -26,6 +27,9 @@ dev = [
   "black>=24.0.0",
   "mypy>=1.8.0",
   "types-setuptools",
+]
+docs = [
+  "mkdocs-material>=9.5.0",
 ]
 
 [tool.pytest.ini_options]

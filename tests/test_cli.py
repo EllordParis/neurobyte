@@ -56,6 +56,13 @@ def sample_notebook(tmp_path):
     return nb_file
 
 
+def test_cli_export_tokens(sample_notebook):
+    out_file = sample_notebook.with_suffix(".txt")
+    result = runner.invoke(app, ["export", "--estimate-tokens", "--out", str(out_file), str(sample_notebook)])
+    
+    assert result.exit_code == 0
+    assert "Estimated Tokens" in result.stdout
+
 def test_cli_export_txt(sample_notebook):
     out_file = sample_notebook.with_suffix(".txt")
     result = runner.invoke(

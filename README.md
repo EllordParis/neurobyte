@@ -67,6 +67,21 @@ nb.export_notebook("notebook.ipynb", "export.json", options=opts)
 
 # Export from live session (requires IPython)
 nb.export_here("session.txt")
+# Export from live session (requires IPython)
+nb.export_here("session.txt")
+```
+
+## Git Integration
+
+Neurobyte provides a pre-commit hook to automatically export notebooks to text for better diffs.
+
+Add this to your `.pre-commit-config.yaml`:
+
+```yaml
+-   repo: https://github.com/EllordParis/neurobyte
+    rev: main
+    hooks:
+    -   id: neurobyte-export
 ```
 
 ## Development

@@ -1,0 +1,8 @@
+- id: neurobyte-export
+  name: Neurobyte Export
+  description: Automatically export Jupyter notebooks to text representations for better diffs.
+  entry: neurobyte export
+  language: python
+  types: [jupyter]
+  args: ["--no-redact"] # Default to raw export for diffs, user can override
+  require_serial: true

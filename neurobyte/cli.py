@@ -39,8 +39,10 @@ def _parse_cell_range(value: str) -> list[int]:
 
 @app.command()
 def export(
-    notebook: str = typer.Argument(..., help="Path to .ipynb file"),
-    out: Optional[Path] = typer.Option(None, "--out", "-o", help="Output file path"),
+    notebooks: list[str] = typer.Argument(..., help="Path to .ipynb file(s)"),
+    out: Optional[Path] = typer.Option(
+        None, "--out", "-o", help="Output file path (only valid for single notebook)"
+    ),
     no_redact: bool = typer.Option(
         False, "--no-redact", help="Disable automatic redaction of secrets"
     ),
@@ -59,13 +61,20 @@ def export(
     verbose: bool = typer.Option(
         False, "--verbose", "-v", help="Enable verbose logging"
     ),
+    estimate_tokens: bool = typer.Option(
+        False, "--estimate-tokens", help="Estimate token count of output (gpt-4)"
+    ),
 ) -> None:
     """
-    Export a notebook to neurobyte format.
+    Export notebook(s) to neurobyte format.
     """
     if verbose:
         logger.setLevel(logging.DEBUG)
         logger.debug("Verbose mode enabled")
+
+    if out and len(notebooks) > 1:
+        logger.error("Cannot specify --out when exporting multiple notebooks")
+        raise typer.Exit(code=1)
 
     # Parse cell indices
     cell_indices = None
@@ -80,13 +89,25 @@ def export(
         output_format="json" if json_output else "txt",
     )
 
-    logger.info(f"Exporting {notebook}...")
-    try:
-        out_path = export_notebook(notebook, out, options=opts)
-        logger.info(f"Success! Output written to: {out_path}")
-    except Exception as e:
-        logger.error(f"Export failed: {e}")
-        raise typer.Exit(code=1) from e
+    for notebook in notebooks:
+        logger.info(f"Exporting {notebook}...")
+        try:
+            out_path = export_notebook(notebook, out, options=opts)
+            logger.info(f"Success! Output written to: {out_path}")
+
+            if estimate_tokens:
+                from rich import print as rprint
+                from neurobyte.analyze.tokens import estimate_tokens as count_tokens
+
+                content = out_path.read_text(encoding="utf-8")
+                count = count_tokens(content)
+                rprint(f"[bold green]Estimated Tokens ({notebook}): {count}[/bold green]")
+
+        except Exception as e:
+            logger.error(f"Export failed for {notebook}: {e}")
+            # If multiple, maybe we shouldn't exit immediately? 
+            # But consistent failure is safer for now.
+            raise typer.Exit(code=1) from e
 
 
 def main() -> None:
