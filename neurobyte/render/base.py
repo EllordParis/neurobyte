@@ -5,8 +5,9 @@ import re
 from abc import ABC, abstractmethod
 from typing import Any, Iterable
 
-from neurobyte.analyze.static import extract_signals
-from neurobyte.io.nb_reader import Cell
+from neurobyte.nb import Cell
+from neurobyte.signals import NotebookSignals, extract_signals
+
 
 _SECRET_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"(?i)(api[_-]?key|secret|token)\s*=\s*['\"].+?['\"]"),

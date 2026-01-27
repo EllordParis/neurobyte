@@ -1,13 +1,13 @@
 import json
 
-from neurobyte.io.nb_reader import Cell
-from neurobyte.render.text import _redact, render_json, render_txt
+from neurobyte.nb import Cell, read_ipynb_cells
+from neurobyte.render.base import Rendererdact, render_json, render_txt
 
 
 def test_redaction_secrets():
     # Test standard patterns
     secret = "api_key = 'abcdef12345'"
-    redacted = _redact(secret)
+    redacted = Rendererdact(secret)
     assert "abcdef12345" not in redacted
     assert "[REDACTED]" in redacted
 

@@ -5,14 +5,21 @@ from pathlib import Path
 
 import nbformat
 
+try:
+    from IPython import get_ipython  # type: ignore[import-not-found]
+except Exception:  # pragma: no cover
+    get_ipython = None  # type: ignore[assignment]
 
-@dataclass(frozen=True)
+
+@dataclass
 class Cell:
     """Represents a notebook cell with type and content."""
 
     cell_type: str  # "code" or "markdown"
     content: str
     index: int  # 1-indexed position in original notebook
+    execution_count: int | None = None
+    outputs: list[dict] | None = None  # Raw output objects
 
 
 def read_ipynb_cells(
@@ -43,7 +50,17 @@ def read_ipynb_cells(
         if cell_type == "code":
             idx += 1
             if cell_indices is None or idx in cell_indices:
-                cells.append(Cell(cell_type="code", content=src, index=idx))
+                exec_count = cell.get("execution_count")
+                outputs = cell.get("outputs", [])
+                cells.append(
+                    Cell(
+                        cell_type="code",
+                        content=src,
+                        index=idx,
+                        execution_count=exec_count,
+                        outputs=outputs,
+                    )
+                )
         elif cell_type == "markdown" and include_markdown:
             idx += 1
             if cell_indices is None or idx in cell_indices:
@@ -52,7 +69,6 @@ def read_ipynb_cells(
     return cells
 
 
-# Backward-compatible wrapper
 def read_ipynb_code_cells(
     path: Path,
     *,
@@ -64,3 +80,31 @@ def read_ipynb_code_cells(
     if max_cells is not None:
         return code_only[:max_cells]
     return code_only
+
+
+def read_ipython_code_cells(*, max_cells: int | None = None) -> list[str]:
+    """
+    Pull recent inputs from IPython history.
+
+    This is best-effort. Some environments don't store all history.
+    """
+    if get_ipython is None:
+        raise RuntimeError(
+            "IPython is not available. "
+            "Install neurobyte[ipython] or use export_notebook()."
+        )
+
+    ip = get_ipython()
+    if ip is None or not hasattr(ip, "history_manager"):
+        raise RuntimeError("No active IPython session found.")
+
+    inputs: list[str] = []
+    # (session, line, input) tuples
+    for _session, _line, text in ip.history_manager.get_range():  # type: ignore[attr-defined]
+        t = (text or "").rstrip()
+        if t and not t.startswith("%") and not t.startswith("!"):
+            inputs.append(t)
+
+    if max_cells is not None:
+        return inputs[-max_cells:]
+    return inputs

@@ -1,10 +1,14 @@
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from neurobyte.io.ipython_reader import read_ipython_code_cells
-from neurobyte.io.nb_reader import Cell, read_ipynb_cells
+from neurobyte.nb import Cell, read_ipynb_cells, read_ipython_code_cells
+from neurobyte.render.base import Renderer
+from neurobyte.render.json import JsonRenderer
+from neurobyte.render.text import TextRenderer
+from neurobyte.render.xml import XmlRenderer
 
 
 @dataclass(frozen=True)
@@ -15,6 +19,8 @@ class ExportOptions:
     cell_indices: list[int] | None = None
     extra_redact_patterns: list[str] = field(default_factory=list)
     output_format: str = "txt"  # "txt" or "json"
+    strip_magics: bool = False
+    clear_outputs: bool = False
 
 
 def export_notebook(
@@ -32,6 +38,18 @@ def export_notebook(
         include_markdown=opts.include_markdown,
         cell_indices=opts.cell_indices,
     )
+
+    # Apply processing
+    if opts.strip_magics:
+        from neurobyte.cleaning import strip_magic_commands
+        for cell in cells:
+            if cell.cell_type == "code":
+                cell.content = strip_magic_commands(cell.content)
+
+    # Apply output clearing
+    if opts.clear_outputs:
+        for cell in cells:
+            cell.outputs = []
 
     # Apply max_cells if specified
     if opts.max_cells is not None:

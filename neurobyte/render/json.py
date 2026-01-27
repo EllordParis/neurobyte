@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from typing import Iterable
 
-from neurobyte.io.nb_reader import Cell
+from neurobyte.nb import Cell
 from neurobyte.render.base import Renderer
 
 
@@ -22,6 +22,7 @@ class JsonRenderer(Renderer):
                     "index": cell.index,
                     "type": cell.cell_type,
                     "content": content,
+                    "outputs": cell.outputs,
                 }
             )
 

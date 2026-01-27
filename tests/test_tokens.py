@@ -1,5 +1,5 @@
 import pytest
-from neurobyte.analyze.tokens import estimate_tokens
+from neurobyte.tokens import estimate_tokens
 
 def test_estimate_tokens_basic():
     text = "Hello world"

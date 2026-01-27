@@ -2,6 +2,7 @@ import pytest
 from typer.testing import CliRunner
 
 from neurobyte.cli import app
+from neurobyte.nb import Cell
 
 runner = CliRunner()
 

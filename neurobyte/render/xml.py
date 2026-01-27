@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from html import escape
 
-from neurobyte.io.nb_reader import Cell
+from neurobyte.nb import Cell
 from neurobyte.render.base import Renderer
 
 
