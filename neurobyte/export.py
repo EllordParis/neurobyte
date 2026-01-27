@@ -5,7 +5,6 @@ from pathlib import Path
 
 from neurobyte.io.ipython_reader import read_ipython_code_cells
 from neurobyte.io.nb_reader import Cell, read_ipynb_cells
-from neurobyte.render.text import render_json, render_txt
 
 
 @dataclass(frozen=True)
@@ -40,13 +39,23 @@ def export_notebook(
 
     # Render
     if opts.output_format == "json":
+        from neurobyte.render.json import render_json
         output = render_json(
             cells,
             redact_secrets=opts.redact_secrets,
             extra_redact_patterns=list(opts.extra_redact_patterns),
         )
         default_suffix = ".neurobyte.json"
+    elif opts.output_format == "xml":
+        from neurobyte.render.xml import XmlRenderer
+        renderer = XmlRenderer(
+            redact_secrets=opts.redact_secrets,
+            extra_redact_patterns=list(opts.extra_redact_patterns),
+        )
+        output = renderer.render(cells)
+        default_suffix = ".neurobyte.xml"
     else:
+        from neurobyte.render.text import render_txt
         output = render_txt(
             cells,
             redact_secrets=opts.redact_secrets,

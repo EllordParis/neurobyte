@@ -1,5 +1,5 @@
 site_name: Neurobyte
-site_description: Export Jupyter notebooks into narrated, cell-labeled text for LLM contexts.
+site_description: The Notebook-to-LLM Code Optimizer. Prepare Jupyter notebooks for maximum context-window efficiency.
 site_author: Pedro Paris
 repo_url: https://github.com/EllordParis/neurobyte
 repo_name: EllordParis/neurobyte

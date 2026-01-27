@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "neurobyte"
-version = "0.2.1"
+version = "0.3.0"
 description = "Export Jupyter notebooks into narrated, cell-labeled text."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -16,6 +16,7 @@ dependencies = [
   "typer==0.12.3",
   "rich>=10.0.0",
   "tiktoken>=0.5.0",
+  "tomli>=2.0.1; python_version < '3.11'",
 ]
 
 [project.optional-dependencies]

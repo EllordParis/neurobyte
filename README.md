@@ -1,17 +1,16 @@
 # Neurobyte
 
-**Export Jupyter notebooks into narrated, cell-labeled text for LLM contexts.**
+**The Notebook-to-LLM Code Optimizer.**
+
+Neurobyte prepares your Jupyter notebooks for **maximum context-window efficiency** and **model comprehension**. It is the bridge between your data science work and your AI coding assistant.
 
 ## Features
 
-*   **Clean Export**: Extracts code cells from `.ipynb` files.
-*   **Narrative Summary**: Generates a header paragraph summarizing the code's intent.
-*   **Neurobyte Outline**: Adds a structured outline with markdown headers.
-*   **Redaction**: Automatically redacts sensitive patterns (API keys, BQ table IDs).
-*   **JSON Output**: Machine-readable format for indexing and search.
-*   **Markdown Cells**: Include `# headers` in the outline.
-*   **Custom Redaction**: Add your own regex patterns.
-*   **Cell Selection**: Export specific cell ranges.
+*   **Context Optimization**: Extracts only relevant code and structure, stripping high-noise metadata.
+*   **LLM-Native Formats**: Outputs in **XML**, **JSON**, or **Narrated Text**—formats optimized for Claude, GPT-4, and flexible indexing.
+*   **Smart Redaction**: Automatically sanitizes API keys, secrets, and sensitive table references before they leave your machine.
+*   **Token efficiency**: Estimates token usage (via `tiktoken`) so you know exactly what fits in your context window.
+*   **Structured Outlines**: Generates a high-level summary and table of contents to help models understand the "big picture" before reading code.
 
 ## Installation
 
@@ -24,26 +23,20 @@ pip install neurobyte
 ### CLI
 
 ```bash
-# Basic export
-python -m neurobyte export notebook.ipynb
+# Basic export (Text format)
+neurobyte export notebook.ipynb
 
-# Specify output file
-python -m neurobyte export notebook.ipynb -o summary.txt
+# XML output (Best for Claude/Anthropic models)
+neurobyte export notebook.ipynb --xml
 
-# JSON output
-python -m neurobyte export notebook.ipynb --json
+# JSON output (Best for RAG/Indexing)
+neurobyte export notebook.ipynb --json
 
-# Include markdown cells
-python -m neurobyte export notebook.ipynb --include-markdown
+# Check token usage before exporting
+neurobyte export notebook.ipynb --estimate-tokens
 
-# Custom redaction pattern
-python -m neurobyte export notebook.ipynb --redact-pattern 'client_id=\d+'
-
-# Export specific cells
-python -m neurobyte export notebook.ipynb --cells 1-5
-
-# Disable redaction
-python -m neurobyte export notebook.ipynb --no-redact
+# Custom output path
+neurobyte export notebook.ipynb -o context.xml --xml
 ```
 
 ### Python API

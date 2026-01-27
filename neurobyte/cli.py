@@ -56,17 +56,25 @@ def export(
         False, "--include-markdown", help="Include markdown cells in output"
     ),
     json_output: bool = typer.Option(
-        False, "--json", help="Output in JSON format instead of text"
+        False, "--json", help="Output in JSON format"
+    ),
+    xml_output: bool = typer.Option(
+        False, "--xml", help="Output in XML format (optimized for LLMs)"
     ),
     verbose: bool = typer.Option(
         False, "--verbose", "-v", help="Enable verbose logging"
     ),
     estimate_tokens: bool = typer.Option(
-        False, "--estimate-tokens", help="Estimate token count of output (gpt-4)"
+        False, "--estimate-tokens", help="Estimate token count of output"
     ),
 ) -> None:
     """
-    Export notebook(s) to neurobyte format.
+    Export notebook(s) to Neurobyte format.
+    
+    Optimizes notebook code for LLM context windows by:
+    - Redacting secrets
+    - Extracting key signals
+    - Formatting for maximum model comprehension (Text/JSON/XML)
     """
     if verbose:
         logger.setLevel(logging.DEBUG)
@@ -76,17 +84,33 @@ def export(
         logger.error("Cannot specify --out when exporting multiple notebooks")
         raise typer.Exit(code=1)
 
+    # Load configuration
+    from neurobyte.config import NeurobyteConfig
+    config = NeurobyteConfig.load()
+    
+    # Merge patterns: CLI > Config
+    final_patterns = config.redact_patterns.copy()
+    if redact_patterns:
+        final_patterns.extend(redact_patterns)
+
     # Parse cell indices
     cell_indices = None
     if cells:
         cell_indices = _parse_cell_range(cells)
 
+    # Determine format
+    output_format = config.default_format
+    if json_output:
+        output_format = "json"
+    elif xml_output:
+        output_format = "xml"
+
     opts = ExportOptions(
         redact_secrets=not no_redact,
-        extra_redact_patterns=redact_patterns or [],
+        extra_redact_patterns=final_patterns,
         cell_indices=cell_indices,
         include_markdown=include_markdown,
-        output_format="json" if json_output else "txt",
+        output_format=output_format,
     )
 
     for notebook in notebooks:
